@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CIPHER GUARD M.6 — นวัตกรรมการเรียนรู้การเข้ารหัสและถอดรหัสข้อมูล</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">CYBERSECURITY LEARNING INNOVATION • ระดับชั้น ม.6</p>
+        <h1>CIPHER GUARD: ถอดรหัสพิทักษ์ไซเบอร์</h1>
+      </div>
+      <div class="topbar-actions">
+        <button id="modePlayBtn" class="button active" type="button">โหมดภารกิจ (ด่าน 1–4)</button>
+        <button id="modeLabBtn" class="button secondary" type="button">ด่านแซนด์บ็อกซ์ (เข้ารหัส & ถอดรหัส)</button>
+      </div>
+    </header>
+
+    <!-- PLAY MODE -->
+    <div id="playView">
+      <nav class="mission-bar" aria-label="เลือกภารกิจการเรียนรู้">
+        <div id="missionTabs" class="mission-tabs"></div>
+        <button id="newMission" class="button secondary small" type="button">สุ่มคีย์ใหม่</button>
+      </nav>
+
+      <section class="cipher-layout">
+        <section class="panel transmission-panel" aria-labelledby="transmissionHeading">
+          <div class="panel-heading">
+            <h2 id="transmissionHeading">INTERCEPTED PACKET (แพ็กเก็ตข้อมูลที่ดักจับได้)</h2>
+            <span id="keySpaceBadge" class="badge">KEY SPACE: 36</span>
+          </div>
+
+          <div class="key-strip intelligence-report">
+            <div class="report-heading">
+              <span id="missionBadge" class="report-seal">MISSION 01</span>
+              <span id="cipherAlgoLabel" class="report-date">ALGO: CAESAR SHIFT (MOD 36)</span>
+            </div>
+            <h3 id="missionTitle">ภารกิจที่ 1: รหัสลับคีย์เดี่ยว</h3>
+            <p id="reportSummary" class="report-summary"></p>
+            <p id="missionClue" class="clue-line"></p>
+            <div class="report-keys">
+              <span>คีย์ที่ยืนยันแล้ว (VERIFIED KEYS)</span>
+              <div id="keyList" class="key-list"></div>
+            </div>
+          </div>
+
+          <div class="transmission-block">
+            <span class="transmission-label">CIPHERTEXT (ข้อความเข้ารหัส)</span>
+            <div id="encryptedText" class="cipher-text" aria-live="polite"></div>
+          </div>
+
+          <div class="transmission-block decrypted-block">
+            <span class="transmission-label">DECRYPTED OUTPUT (ผลลัพธ์การถอดรหัสแบบเรียลไทม์ — สีแดง = ตำแหน่งที่เพิ่งเปลี่ยน)</span>
+            <div id="decryptedText" class="cipher-text decrypted" aria-live="polite"></div>
+          </div>
+
+          <section id="answerSection" class="answer-section" aria-labelledby="answerHeading" hidden>
+            <h3 id="answerHeading" class="answer-label">แกะรหัสได้ครบแล้ว — โปรดกรอกประโยคที่ถอดรหัสได้เพื่อยืนยัน</h3>
+            <p class="answer-instructions">พิมพ์ทีละตัวอักษรลงในช่อง (รองรับ A–Z และ 0–9; ตัว X ท้ายสุดแทนจุดจบประโยค)</p>
+            <div id="answerGrid" class="answer-grid" role="group" aria-label="กรอกประโยคที่ถอดรหัสได้"></div>
+            <p id="answerStatus" class="answer-status"></p>
+          </section>
+        </section>
+
+        <aside class="side-column">
+          <section class="panel dial-panel" aria-labelledby="dialHeading">
+            <div class="panel-heading">
+              <h2 id="dialHeading">CIPHER DIALS (หน้าปัดคีย์)</h2>
+              <button id="resetDials" class="text-button" type="button">รีเซ็ตหน้าปัด</button>
+            </div>
+            <p class="hint-text">หมุนหน้าปัดโดย <strong>ลากขึ้น-ลง</strong>, <strong>เลื่อนลูกกลิ้งเมาส์</strong>, กดปุ่ม <strong>− / +</strong> หรือใช้ลูกศร <strong>↑ / ↓</strong></p>
+            <div id="dialGrid" class="dial-grid"></div>
+          </section>
+
+          <section class="panel concept-panel" aria-labelledby="conceptHeading">
+            <div class="panel-heading">
+              <h2 id="conceptHeading">สาระน่ารู้ความปลอดภัยไซเบอร์</h2>
+            </div>
+            <div id="conceptContent" class="concept-body"></div>
+          </section>
+        </aside>
+      </section>
+    </div>
+
+    <!-- SANDBOX MODE (ENCRYPT & DECRYPT) -->
+    <div id="labView" hidden>
+      <section class="panel lab-panel">
+        <div class="panel-heading">
+          <h2>SANDBOX MODE — ด่านแซนด์บ็อกซ์ (ทดลองเข้ารหัสและถอดรหัสอิสระ)</h2>
+          <span id="sandboxKeySpace" class="badge">KEY SPACE: 2,176,782,336</span>
+        </div>
+
+        <div class="sandbox-toolbar">
+          <div class="algo-selector" role="group" aria-label="เลือกรูปแบบการเข้ารหัส">
+            <span class="toolbar-label">เลือกรูปแบบรหัส:</span>
+            <button class="mission-tab sandbox-algo-btn" type="button" data-algo="shift1">1 หน้าปัด (Caesar Shift)</button>
+            <button class="mission-tab sandbox-algo-btn" type="button" data-algo="affine3">3 หน้าปัด (Affine)</button>
+            <button class="mission-tab sandbox-algo-btn active" type="button" data-algo="affine6">6 หน้าปัด (Affine)</button>
+          </div>
+          <span id="sandboxFormula" class="report-date">สูตร: Y = ((5X + D_k - 1) mod 36) + 1</span>
+        </div>
+
+        <div class="sandbox-split">
+          <!-- ENCRYPT SIDE -->
+          <section class="sandbox-card" aria-labelledby="sbEncryptHeading">
+            <div class="panel-heading">
+              <h3 id="sbEncryptHeading" class="sandbox-heading">1. ฝั่งเข้ารหัส (ENCRYPT)</h3>
+              <button id="labRandomKeys" class="button secondary small" type="button">สุ่มคีย์เข้ารหัส</button>
+            </div>
+            <label class="transmission-label" for="labPlainInput">พิมพ์ข้อความต้นฉบับ (A–Z, 0–9, เว้นวรรค, จุดท้ายประโยค)</label>
+            <textarea id="labPlainInput" class="lab-textarea" rows="2" placeholder="เช่น PROTECT YOUR PASSWORD 2026.">PROTECT YOUR PASSWORD 2026.</textarea>
+
+            <div class="transmission-block compact">
+              <span class="transmission-label">ข้อความหลังจัดรูปแบบ (NORMALIZED — จุดท้ายแทนด้วย X)</span>
+              <div id="labNormalized" class="cipher-text small-text"></div>
+            </div>
+
+            <span class="transmission-label" style="margin-top:12px;">ตั้งค่าคีย์เข้ารหัส (หมุนหน้าปัด / กด − +)</span>
+            <div id="labDialGrid" class="dial-grid compact-dials"></div>
+
+            <div class="transmission-block compact">
+              <span class="transmission-label">ผลลัพธ์ข้อความเข้ารหัส (CIPHERTEXT)</span>
+              <div id="labCipherOutput" class="cipher-text"></div>
+            </div>
+
+            <div class="lab-actions">
+              <button id="sbSendToDecryptBtn" class="button" type="button">ส่งไปฝั่งถอดรหัส →</button>
+              <button id="labCopyBtn" class="button secondary" type="button">คัดลอก Ciphertext + คีย์</button>
+              <button id="labSendToPlayBtn" class="button secondary" type="button">สร้างเป็นด่านให้เพื่อนเล่น</button>
+            </div>
+            <p id="labStatus" class="answer-status"></p>
+          </section>
+
+          <!-- DECRYPT SIDE -->
+          <section class="sandbox-card" aria-labelledby="sbDecryptHeading">
+            <div class="panel-heading">
+              <h3 id="sbDecryptHeading" class="sandbox-heading decrypt-accent">2. ฝั่งถอดรหัส (DECRYPT)</h3>
+              <div class="sandbox-mini-actions">
+                <button id="sbSyncKeysBtn" class="button secondary small" type="button">ใช้คีย์เดียวกับฝั่งเข้ารหัส</button>
+                <button id="sbResetDecDialsBtn" class="text-button" type="button">รีเซ็ตคีย์</button>
+              </div>
+            </div>
+            <label class="transmission-label" for="sbCipherInput">วางหรือพิมพ์ Ciphertext ที่ต้องการถอดรหัส (A–Z, 0–9)</label>
+            <textarea id="sbCipherInput" class="lab-textarea cipher-input" rows="2" placeholder="วางข้อความที่เข้ารหัสแล้ว หรือกด 'ส่งไปฝั่งถอดรหัส →'"></textarea>
+
+            <span class="transmission-label" style="margin-top:12px;">หมุนหน้าปัดเพื่อถอดรหัส (ตัวอักษรที่เปลี่ยนจะขึ้นสีแดง)</span>
+            <div id="sbDecryptDialGrid" class="dial-grid compact-dials"></div>
+
+            <div class="transmission-block compact">
+              <span class="transmission-label">ผลลัพธ์การถอดรหัส (DECRYPTED PLAINTEXT)</span>
+              <div id="sbDecryptedOutput" class="cipher-text decrypted" aria-live="polite"></div>
+            </div>
+
+            <p id="sbDecryptStatus" class="answer-status"></p>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    <!-- WIN OVERLAY -->
+    <div id="winOverlay" class="win-overlay" hidden>
+      <div class="win-card">
+        <p class="eyebrow">DECRYPTION COMPLETE • ผ่านภารกิจ</p>
+        <h2 id="winTitle">ยืนยันข้อความสำเร็จ</h2>
+        <p id="winMessage" class="win-plain"></p>
+        <div id="winDebrief" class="win-debrief"></div>
+        <div class="win-actions">
+          <button id="nextMissionButton" class="button" type="button">ภารกิจถัดไป</button>
+          <button id="replayMissionButton" class="button secondary" type="button">เล่นภารกิจนี้อีกครั้ง</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
